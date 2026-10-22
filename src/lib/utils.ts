@@ -4,6 +4,12 @@ export function cn(...inputs: ClassValue[]) {
   return clsx(inputs);
 }
 
+/**
+ * Persian percent sign for use right after a number. The right-to-left mark in front keeps the sign
+ * on the left of the digits; without it the bidi algorithm treats it as part of the (left-to-right) number.
+ */
+export const FA_PERCENT = "\u200f٪";
+
 const faDigits = "۰۱۲۳۴۵۶۷۸۹";
 export function toFa(value: string | number) {
   return String(value).replace(/\d/g, (d) => faDigits[Number(d)]);

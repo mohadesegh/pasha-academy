@@ -1,3 +1,5 @@
+import catalog from "./program-catalog.json";
+
 /** Base university catalogue: used by the database seed and as a fallback when the DB is unavailable. */
 // Only private (foundation) universities are offered.
 // Tuition figures are approximate starting prices (USD / year) for international students
@@ -139,7 +141,7 @@ export const SEED_UNIVERSITIES = [
     students: null,
     tuitionFrom: 9000,
     languages: "انگلیسی,ترکی",
-    programs: "پزشکی,دندانپزشکی,داروسازی,پرستاری,فیزیوتراپی,مهندسی پزشکی,روانشناسی",
+    programs: "پزشکی,داروسازی,پرستاری,فیزیوتراپی,مهندسی پزشکی,روانشناسی",
     summary: "دانشگاه تخصصی علوم پزشکی با پشتوانه گروه بیمارستان‌های آجی‌بادم.",
     description:
       "دانشگاه آجی‌بادم مهمت علی آیدینلار با تمرکز بر پزشکی و علوم سلامت شناخته می‌شود و دانشجویان از امکانات آموزشی و بالینی گروه بیمارستان‌های آجی‌بادم بهره می‌برند.\n\nپذیرش بر اساس معدل و مدارک تحصیلی انجام می‌شود.",
@@ -204,73 +206,80 @@ export const SEED_UNIVERSITIES = [
 ];
 
 // ---------------------------------------------------------------------------
-// SAMPLE program catalogue. Every row is stored with `sample: true` and shown with a
-// "sample" label on the site until the real price list is imported from the admin panel.
-// Prices are derived from each university's starting tuition and are NOT real quotes.
+// Program catalogue. The program list is real; the PRICES are samples. Every row carries
+// `sample: true` and is shown with a "sample" label until the real price list is imported from the
+// admin panel. Prices are derived from each university's starting tuition and are NOT real quotes.
 // ---------------------------------------------------------------------------
-type Catalog = { name: string; nameEn: string; faculty: string; degree: string; years: number; factor: number; medical?: boolean };
 
-const CATALOG: Catalog[] = [
-  { name: "پزشکی", nameEn: "Medicine", faculty: "دانشکده پزشکی", degree: "BACHELOR", years: 6, factor: 3.2, medical: true },
-  { name: "دندانپزشکی", nameEn: "Dentistry", faculty: "دانشکده دندانپزشکی", degree: "BACHELOR", years: 5, factor: 2.6, medical: true },
-  { name: "داروسازی", nameEn: "Pharmacy", faculty: "دانشکده داروسازی", degree: "BACHELOR", years: 5, factor: 1.8, medical: true },
-  { name: "پرستاری", nameEn: "Nursing", faculty: "دانشکده علوم سلامت", degree: "BACHELOR", years: 4, factor: 0.9, medical: true },
-  { name: "فیزیوتراپی", nameEn: "Physiotherapy", faculty: "دانشکده علوم سلامت", degree: "BACHELOR", years: 4, factor: 1.0, medical: true },
-  { name: "مهندسی کامپیوتر", nameEn: "Computer Engineering", faculty: "دانشکده مهندسی", degree: "BACHELOR", years: 4, factor: 1.2 },
-  { name: "مهندسی نرم‌افزار", nameEn: "Software Engineering", faculty: "دانشکده مهندسی", degree: "BACHELOR", years: 4, factor: 1.2 },
-  { name: "مهندسی هوش مصنوعی", nameEn: "Artificial Intelligence Engineering", faculty: "دانشکده مهندسی", degree: "BACHELOR", years: 4, factor: 1.3 },
-  { name: "مهندسی برق و الکترونیک", nameEn: "Electrical & Electronics Engineering", faculty: "دانشکده مهندسی", degree: "BACHELOR", years: 4, factor: 1.1 },
-  { name: "مهندسی صنایع", nameEn: "Industrial Engineering", faculty: "دانشکده مهندسی", degree: "BACHELOR", years: 4, factor: 1.0 },
-  { name: "معماری", nameEn: "Architecture", faculty: "دانشکده معماری و طراحی", degree: "BACHELOR", years: 4, factor: 1.1 },
-  { name: "طراحی داخلی", nameEn: "Interior Design", faculty: "دانشکده معماری و طراحی", degree: "BACHELOR", years: 4, factor: 0.9 },
-  { name: "مدیریت بازرگانی", nameEn: "Business Administration", faculty: "دانشکده اقتصاد و مدیریت", degree: "BACHELOR", years: 4, factor: 0.9 },
-  { name: "تجارت بین‌الملل", nameEn: "International Trade", faculty: "دانشکده اقتصاد و مدیریت", degree: "BACHELOR", years: 4, factor: 0.85 },
-  { name: "روانشناسی", nameEn: "Psychology", faculty: "دانشکده علوم انسانی", degree: "BACHELOR", years: 4, factor: 1.0 },
-  { name: "حقوق", nameEn: "Law", faculty: "دانشکده حقوق", degree: "BACHELOR", years: 4, factor: 1.2 },
-  { name: "برنامه‌نویسی کامپیوتر", nameEn: "Computer Programming", faculty: "آموزشکده فنی", degree: "ASSOCIATE", years: 2, factor: 0.5 },
-  { name: "تصویربرداری پزشکی", nameEn: "Medical Imaging", faculty: "آموزشکده علوم سلامت", degree: "ASSOCIATE", years: 2, factor: 0.55, medical: true },
-  { name: "پروتز دندان", nameEn: "Dental Prosthetics", faculty: "آموزشکده علوم سلامت", degree: "ASSOCIATE", years: 2, factor: 0.55, medical: true },
-  { name: "مدیریت کسب‌وکار (MBA)", nameEn: "MBA", faculty: "تحصیلات تکمیلی", degree: "MASTER", years: 2, factor: 0.75 },
-  { name: "مهندسی کامپیوتر (ارشد)", nameEn: "Computer Engineering (MSc)", faculty: "تحصیلات تکمیلی", degree: "MASTER", years: 2, factor: 0.8 },
-  { name: "روانشناسی بالینی (ارشد)", nameEn: "Clinical Psychology (MSc)", faculty: "تحصیلات تکمیلی", degree: "MASTER", years: 2, factor: 0.8 },
-  // Non-thesis master's: coursework + term project, usually finished in 1–1.5 years.
-  { name: "مدیریت کسب‌وکار (MBA)", nameEn: "MBA", faculty: "تحصیلات تکمیلی", degree: "MASTER_NON_THESIS", years: 1, factor: 0.85 },
-  { name: "مهندسی کامپیوتر (ارشد)", nameEn: "Computer Engineering (MSc)", faculty: "تحصیلات تکمیلی", degree: "MASTER_NON_THESIS", years: 1, factor: 0.9 },
-  { name: "مدیریت پروژه (ارشد)", nameEn: "Project Management (MSc)", faculty: "تحصیلات تکمیلی", degree: "MASTER_NON_THESIS", years: 1, factor: 0.8 },
-  { name: "مدیریت (دکتری)", nameEn: "Management (PhD)", faculty: "تحصیلات تکمیلی", degree: "PHD", years: 4, factor: 0.9 },
-];
+type CatalogProgram = {
+  name: string; nameEn: string; faculty: string | null; degree: string; languages: string[]; years: number;
+  /** Official list price (USD / year, international students) per teaching language, where the university publishes one. */
+  tuition?: Record<string, number>;
+};
+type CatalogUniversity = { tuitionYear: string | null; prep: Record<string, number | null>; programs: CatalogProgram[] };
+
+/**
+ * Programs each university actually offers, per degree level and teaching language, collected from the
+ * university's own website (October 2026). Regenerate program-catalog.json when the universities publish new lists.
+ */
+const CATALOG = catalog as Record<string, CatalogUniversity>;
 
 // Universities that already offer their own merit scholarships don't get Pasha scholarship seats.
 const NO_PASHA_SEATS = new Set(["bilkent-university"]);
-const ENGLISH_ONLY = new Set(["bilkent-university"]);
-const MEDICAL = new Set(["istanbul-medipol-university", "istinye-university", "altinbas-university", "yeditepe-university", "bahcesehir-university", "acibadem-university", "atlas-university", "istanbul-aydin-university", "istanbul-kent-university"]);
 
 const round50 = (n: number) => Math.round(n / 50) * 50;
 
+/** Rough price weight of a program relative to the university's starting tuition; prices stay labelled as samples. */
+function priceFactor(p: CatalogProgram) {
+  if (p.degree === "ASSOCIATE") return 0.5;
+  if (p.degree === "MASTER") return 0.8;
+  if (p.degree === "MASTER_NON_THESIS") return 0.85;
+  if (p.degree === "PHD") return 0.9;
+  const n = p.nameEn.toLowerCase();
+  if (n.startsWith("medicine")) return 3.2;
+  if (n.startsWith("dentistry")) return 2.6;
+  if (n.startsWith("pharmacy")) return 1.8;
+  if (n === "law" || n.includes("engineering")) return 1.2;
+  if (n.includes("architecture")) return 1.1;
+  if (n.includes("psychology") || n.includes("physiotherapy")) return 1.0;
+  return 0.9;
+}
+
+/**
+ * The university's real program list, one row per teaching language. Rows use the university's official
+ * list price where one is published; the rest get an estimated price and keep the `sample` flag.
+ * Cash and scholarship prices are Pasha Academy's own and are never official, so priced rows leave them empty.
+ */
 export function samplePrograms(u: { slug: string; tuitionFrom: number | null }) {
   const base = Math.max(u.tuitionFrom ?? 5000, 3000);
+  const uni = CATALOG[u.slug];
   const rows = [];
   let i = 0;
-  for (const c of CATALOG) {
-    if (c.medical && !MEDICAL.has(u.slug)) continue;
-    for (const language of ENGLISH_ONLY.has(u.slug) ? ["EN"] : ["EN", "TR"]) {
+  for (const c of uni?.programs ?? []) {
+    const factor = priceFactor(c);
+    for (const language of c.languages) {
       i++;
-      const tuition = round50(base * c.factor * (language === "TR" ? 0.85 : 1));
-      const prepFee = round50(base * 0.6);
+      const name = c.languages.length > 1 ? `${c.name} (${language === "EN" ? "انگلیسی" : "ترکی"})` : c.name;
+      const common = { name, nameEn: c.nameEn, faculty: c.faculty, degree: c.degree, language, durationYears: c.years };
+      const official = c.tuition?.[language];
+      if (official != null) {
+        rows.push({
+          ...common, tuition: official, cashTotal: null as number | null, deposit: null as number | null,
+          prepFee: uni.prep[language] ?? null, scholarshipPrice: null as number | null, sample: false,
+        });
+        continue;
+      }
+      const tuition = round50(base * factor * (language === "TR" ? 0.85 : 1));
+      const prepFee = uni.prep[language] ?? round50(base * 0.6);
       const termTotal = tuition * c.years + prepFee;
       rows.push({
-        name: `${c.name} (${language === "EN" ? "انگلیسی" : "ترکی"})`,
-        nameEn: c.nameEn,
-        faculty: c.faculty,
-        degree: c.degree,
-        language,
-        durationYears: c.years,
+        ...common,
         tuition,
-        cashTotal: round50(termTotal * 0.85),
-        deposit: 1000,
-        prepFee,
+        cashTotal: round50(termTotal * 0.85) as number | null,
+        deposit: 1000 as number | null,
+        prepFee: prepFee as number | null,
         // Roughly every other program gets a Pasha 100% scholarship seat (about 60% cheaper overall).
-        scholarshipPrice: !NO_PASHA_SEATS.has(u.slug) && i % 2 === 0 ? round50(termTotal * 0.4) : null,
+        scholarshipPrice: (!NO_PASHA_SEATS.has(u.slug) && i % 2 === 0 ? round50(termTotal * 0.4) : null) as number | null,
         sample: true,
       });
     }

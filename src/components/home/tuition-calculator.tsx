@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Calculator, ChevronDown, ListChecks } from "lucide-react";
 import { useLocale } from "@/components/i18n/locale-provider";
 import { PROGRAM_DEGREES, PROGRAM_DEGREE_KEYS, PROGRAM_LANGUAGES, type ProgramDegree, type ProgramLanguage } from "@/lib/constants";
 import { fill, formatNum, formatUsd } from "@/lib/i18n/config";
-import { cn } from "@/lib/utils";
+import { cn, FA_PERCENT } from "@/lib/utils";
 
 type Uni = { id: string; name: string; nameEn: string };
 type Prog = {
@@ -27,9 +27,34 @@ type Prog = {
 type Pay = "termly" | "cash" | "scholarship";
 
 /** Cascading selects (university → degree → program → language) with a live total for the chosen payment plan. */
-export function TuitionCalculator({ universities, programs }: { universities: Uni[]; programs: Prog[] }) {
+export function TuitionCalculator({ universities }: { universities: Uni[] }) {
   const { locale, t } = useLocale();
   const [uni, setUni] = useState("");
+  // Programs are fetched per university when it is picked (and kept), instead of shipping the whole catalogue with the page.
+  const loaded = useRef(new Map<string, Prog[]>());
+  const [inUni, setInUni] = useState<Prog[]>([]);
+  const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    if (!uni) return setInUni([]);
+    const known = loaded.current.get(uni);
+    if (known) return setInUni(known);
+    let stale = false;
+    setInUni([]);
+    setLoading(true);
+    fetch(`/api/programs/calculator?university=${encodeURIComponent(uni)}`)
+      .then((r) => (r.ok ? r.json() : { programs: [] }))
+      .catch(() => ({ programs: [] }))
+      .then((data: { programs: Prog[] }) => {
+        if (data.programs.length) loaded.current.set(uni, data.programs);
+        if (!stale) {
+          setInUni(data.programs);
+          setLoading(false);
+        }
+      });
+    return () => {
+      stale = true;
+    };
+  }, [uni]);
   const [degree, setDegree] = useState("");
   const [programName, setProgramName] = useState("");
   const [language, setLanguage] = useState("");
@@ -39,7 +64,6 @@ export function TuitionCalculator({ universities, programs }: { universities: Un
   // The same program is stored once per language; the "program" select groups them by base name.
   const baseName = (p: Prog) => label(p).replace(/\s*\((انگلیسی|ترکی)\)$/, "");
 
-  const inUni = useMemo(() => programs.filter((p) => p.universityId === uni), [programs, uni]);
   const degrees = PROGRAM_DEGREE_KEYS.filter((d) => inUni.some((p) => p.degree === d));
   const inDegree = inUni.filter((p) => p.degree === degree);
   const names = [...new Set(inDegree.map(baseName))];
@@ -48,7 +72,7 @@ export function TuitionCalculator({ universities, programs }: { universities: Un
 
   const termly = selected ? selected.tuition * selected.durationYears + (selected.prepFee ?? 0) : 0;
   const total = !selected ? null : pay === "termly" ? termly : pay === "cash" ? selected.cashTotal : selected.scholarshipPrice;
-  const pct = locale === "fa" ? "٪" : "%";
+  const pct = locale === "fa" ? FA_PERCENT : "%";
 
   const field = (id: string, text: string, value: string, onChange: (v: string) => void, items: { value: string; label: string }[], disabled = false) => (
     <label htmlFor={id} className="block">
@@ -88,9 +112,9 @@ export function TuitionCalculator({ universities, programs }: { universities: Un
 
       <div className="space-y-3.5 bg-sand-100/70 p-5 sm:space-y-4 sm:p-8">
         {field("calc-uni", t.calc.university, uni, (v) => { setUni(v); setDegree(""); setProgramName(""); setLanguage(""); },
-          universities.filter((u) => programs.some((p) => p.universityId === u.id)).map((u) => ({ value: u.id, label: locale === "fa" ? u.name : u.nameEn })))}
+          universities.map((u) => ({ value: u.id, label: locale === "fa" ? u.name : u.nameEn })))}
         {field("calc-degree", t.calc.degree, degree, (v) => { setDegree(v); setProgramName(""); setLanguage(""); },
-          degrees.map((d) => ({ value: d, label: PROGRAM_DEGREES[d as ProgramDegree][locale] })), !uni)}
+          degrees.map((d) => ({ value: d, label: PROGRAM_DEGREES[d as ProgramDegree][locale] })), !uni || loading)}
         {field("calc-program", t.calc.program, programName, (v) => { setProgramName(v); setLanguage(""); },
           names.map((n) => ({ value: n, label: n })), !degree)}
         {field("calc-lang", t.calc.language, selected?.language ?? language, setLanguage,

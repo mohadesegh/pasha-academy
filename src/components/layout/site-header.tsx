@@ -111,6 +111,8 @@ export function SiteHeader() {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  // Also prefetch the per-request pages (programs, scholarships) in full, so the click is instant.
+                  prefetch
                   className={cn(
                     "whitespace-nowrap rounded-full px-3 py-2 text-sm font-bold transition",
                     isActive(item.href) ? "bg-navy-950 text-white" : "text-navy-900 hover:bg-sand-200",

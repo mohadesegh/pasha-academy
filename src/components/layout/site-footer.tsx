@@ -12,6 +12,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
     { href: "/programs", label: t.nav.programs },
     { href: "/scholarships", label: t.nav.scholarships },
     { href: "/universities", label: t.nav.universities },
+    { href: "/majors", label: t.nav.majors },
     { href: "/services", label: t.nav.services },
     { href: "/dormitory", label: t.nav.dormitory },
   ];

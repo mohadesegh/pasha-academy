@@ -42,27 +42,52 @@ export function ProgramFilters({
   const [max, setMax] = useState(params.get("max") ?? "");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  // Program names for the suggestions are large, so they are fetched once when the search box is first focused.
+  const [names, setNames] = useState<{ name: string; nameEn: string | null }[]>(options.names ?? []);
+  const namesRequested = useRef(names.length > 0);
+  function loadNames() {
+    if (namesRequested.current) return;
+    namesRequested.current = true;
+    fetch("/api/programs/names")
+      .then((r) => (r.ok ? r.json() : { names: [] }))
+      .then((data: { names: { name: string; nameEn: string | null }[] }) => setNames(data.names))
+      .catch(() => (namesRequested.current = false));
+  }
 
-  // Everything the search box can match, in the visitor's language.
+  // Everything the search box can match: the visitor's language first, the other language as `alt`,
+  // so typing a Latin name on the Persian site (or the reverse) still suggests something.
   const candidates = useMemo(() => {
-    const label = (x: { name: string; nameEn: string | null }) => (locale === "fa" ? x.name : x.nameEn || x.name);
+    const both = (x: { name: string; nameEn: string | null }) => {
+      const [text, alt] = locale === "fa" ? [x.name, x.nameEn] : [x.nameEn || x.name, x.name];
+      return { text, alt: alt && alt !== text ? alt : null };
+    };
     const list = [
-      ...(options.names ?? []).map((n) => ({ kind: "program" as const, text: label(n) })),
-      ...options.universities.map((u) => ({ kind: "university" as const, text: label(u) })),
-      ...options.faculties.map((f) => ({ kind: "faculty" as const, text: f })),
+      ...names.map((n) => ({ kind: "program" as const, ...both(n) })),
+      ...options.universities.map((u) => ({ kind: "university" as const, ...both(u) })),
+      ...options.faculties.map((f) => ({ kind: "faculty" as const, text: f, alt: null })),
     ];
     const seen = new Set<string>();
-    return list.filter((c) => !seen.has(c.text) && seen.add(c.text)).map((c) => ({ ...c, folded: fold(c.text) }));
-  }, [options, locale]);
+    return list
+      .filter((c) => !seen.has(c.text) && seen.add(c.text))
+      .map((c) => ({ ...c, folded: fold(c.text), foldedAlt: c.alt ? fold(c.alt) : null }));
+  }, [options, names, locale]);
 
   // Type-ahead: names starting with the typed text first, then names containing it.
+  // `text` is the name that matched (it fills the box when picked); `other` is its translation.
   const suggestions = useMemo(() => {
     const needle = fold(q.trim());
     if (!needle) return [];
-    const hits = candidates
-      .map((c) => ({ ...c, at: c.folded.indexOf(needle) }))
-      .filter((c) => c.at >= 0 && c.folded !== needle);
-    return [...hits.filter((c) => c.at === 0), ...hits.filter((c) => c.at > 0)].slice(0, MAX_SUGGESTIONS).map((c) => ({ ...c, len: needle.length }));
+    const hits = candidates.flatMap((c) => {
+      const at = c.folded.indexOf(needle);
+      if (at >= 0) return c.folded === needle ? [] : [{ kind: c.kind, text: c.text, other: c.alt, at }];
+      const altAt = c.foldedAlt?.indexOf(needle) ?? -1;
+      return altAt >= 0 && c.alt && c.foldedAlt !== needle ? [{ kind: c.kind, text: c.alt, other: c.text, at: altAt }] : [];
+    });
+    const seen = new Set<string>();
+    return [...hits.filter((c) => c.at === 0), ...hits.filter((c) => c.at > 0)]
+      .filter((c) => !seen.has(c.text) && seen.add(c.text))
+      .slice(0, MAX_SUGGESTIONS)
+      .map((c) => ({ ...c, len: needle.length }));
   }, [q, candidates]);
   const showSuggestions = open && suggestions.length > 0;
 
@@ -165,7 +190,10 @@ export function ProgramFilters({
               setOpen(true);
               setActive(-1);
             }}
-            onFocus={() => setOpen(true)}
+            onFocus={() => {
+              loadNames();
+              setOpen(true);
+            }}
             onBlur={() => setOpen(false)}
             onKeyDown={onSearchKey}
             placeholder={t.programs.searchPlaceholder}
@@ -201,6 +229,7 @@ export function ProgramFilters({
                     {s.text.slice(0, s.at)}
                     <mark className="bg-transparent font-black text-navy-950">{s.text.slice(s.at, s.at + s.len)}</mark>
                     {s.text.slice(s.at + s.len)}
+                    {s.other && <span className="text-muted"> · {s.other}</span>}
                   </span>
                   {s.kind !== "program" && <span className="shrink-0 text-xs font-bold text-muted">{s.kind === "university" ? t.programs.university : t.programs.faculty}</span>}
                 </li>

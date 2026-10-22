@@ -117,7 +117,8 @@ export function Counter({ to, suffix = "", latin = false }: { to: number; suffix
   const value = useMotionValue(0);
   const text = useTransform(value, (v) => {
     const n = Math.round(v).toLocaleString("en-US");
-    return (latin ? n : toFa(n).replace(/,/g, "٬")) + suffix;
+    // The right-to-left mark stops a trailing sign from being pulled to the right of the Persian digits.
+    return latin ? n + suffix : toFa(n).replace(/,/g, "٬") + (suffix ? "\u200f" + suffix.replace("\u200f", "") : "");
   });
 
   useEffect(() => {

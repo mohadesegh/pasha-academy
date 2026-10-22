@@ -112,7 +112,7 @@ export function ProgramForm({
         <Field label="شهریه سال آمادگی زبان (دلار)" htmlFor="prepFee">
           <input id="prepFee" name="prepFee" type="number" min={0} defaultValue={initial.prepFee ?? ""} className="input" dir="ltr" />
         </Field>
-        <Field label="قیمت بورسیه (دلار)" htmlFor="scholarshipPrice" hint="قیمت کل صندلی بورسیه ۱۰۰٪ پاشا آکادمی؛ خالی = بدون بورسیه">
+        <Field label="قیمت بورسیه (دلار)" htmlFor="scholarshipPrice" hint={"قیمت کل صندلی بورسیه ۱۰۰\u200f٪ پاشا آکادمی؛ خالی = بدون بورسیه"}>
           <input id="scholarshipPrice" name="scholarshipPrice" type="number" min={0} defaultValue={initial.scholarshipPrice ?? ""} className="input" dir="ltr" />
         </Field>
         <div className="flex flex-col justify-end gap-3 pb-2">

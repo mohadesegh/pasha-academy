@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   // Pin the project root so a stray lockfile in a parent folder isn't picked up.
   outputFileTracingRoot: process.cwd(),
   poweredByHeader: false,
+  serverExternalPackages: ["exceljs"],
   experimental: {
     serverActions: { bodySizeLimit: "12mb" },
   },

@@ -18,7 +18,7 @@ import {
   type AppType,
   type DocKind,
 } from "@/lib/constants";
-import { cn, toFa } from "@/lib/utils";
+import { cn, FA_PERCENT, toFa } from "@/lib/utils";
 import { prepareUploads } from "@/lib/upload-client";
 
 type Uni = { id: string; name: string; city: string };
@@ -229,7 +229,7 @@ export function ApplicationForm({
                       <Award className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gold-500" />
                       <select id="scholarshipPercent" name="scholarshipPercent" className="input" defaultValue="">
                         <option value="">بدون استفاده از سهمیه</option>
-                        {SCHOLARSHIP_OPTIONS.map((p) => <option key={p} value={p}>بورسیه {toFa(p)}٪</option>)}
+                        {SCHOLARSHIP_OPTIONS.map((p) => <option key={p} value={p}>بورسیه {toFa(p)}{FA_PERCENT}</option>)}
                       </select>
                     </div>
                   </Field>
@@ -319,7 +319,7 @@ export function ApplicationForm({
           <div className="w-full">
             <div className="flex justify-between text-sm font-bold text-navy-900">
               <span>در حال ارسال مدارک...</span>
-              <span>{toFa(progress)}٪</span>
+              <span>{toFa(progress)}{FA_PERCENT}</span>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-sand-200">
               <motion.div className="h-full rounded-full bg-crimson-500" animate={{ width: `${progress}%` }} />

@@ -1,10 +1,12 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "./db";
 import { SESSION_COOKIE, verifySession, type Role } from "./session";
 
-export async function getCurrentUser() {
+// cache(): the layout and the page both ask for the user; one request does one lookup.
+export const getCurrentUser = cache(async () => {
   const store = await cookies();
   const session = await verifySession(store.get(SESSION_COOKIE)?.value);
   if (!session) return null;
@@ -13,7 +15,7 @@ export async function getCurrentUser() {
     select: { id: true, name: true, email: true, phone: true, role: true, agentStatus: true, companyName: true, city: true },
   });
   return user ? { ...user, role: user.role as Role } : null;
-}
+});
 
 export type CurrentUser = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>;
 

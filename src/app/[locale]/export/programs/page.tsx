@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ExportDocument, usd } from "@/components/export/export-document";
 import { PROGRAM_DEGREES, PROGRAM_LANGUAGES, SITE, type ProgramDegree, type ProgramLanguage } from "@/lib/constants";
 import { EXPORT_LIMIT, exportPrograms, programFilterOptions, type ProgramFilters } from "@/lib/programs";
-import { toFa } from "@/lib/utils";
+import { FA_PERCENT, toFa } from "@/lib/utils";
 
 // Filters come from the query string (same ones as /programs), so this export renders per request;
 // its database reads are cached (see lib/programs.ts).
@@ -50,7 +50,7 @@ export default async function ExportProgramsPage({ searchParams }: Props) {
               <th>مدت</th>
               <th>شهریه سالانه</th>
               <th>کل دوره (نقدی)</th>
-              <th>بورسیه ۱۰۰٪ پاشا</th>
+              <th>بورسیه ۱۰۰{FA_PERCENT} پاشا</th>
             </tr>
           </thead>
           <tbody>

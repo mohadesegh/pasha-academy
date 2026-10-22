@@ -7,6 +7,8 @@ import { Reveal, Stagger, StaggerItem } from "@/components/ui/motion";
 import { UniMonogram, UniversityCard } from "@/components/university/university-card";
 import { JsonLd, breadcrumbLd } from "@/components/seo/json-ld";
 import { db } from "@/lib/db";
+import { exportUniversityPrograms } from "@/lib/export-data";
+import { PROGRAM_DEGREES, PROGRAM_DEGREE_KEYS, PROGRAM_LANGUAGES, type ProgramLanguage } from "@/lib/constants";
 import { fallbackUniversity, getUniversityBySlug, safeRead } from "@/lib/universities";
 import { SEED_UNIVERSITIES } from "@/data/universities";
 import { formatNumber, siteUrl, splitList, toFa } from "@/lib/utils";
@@ -30,7 +32,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const u = await getUniversityBySlug((await params).slug);
   if (!u) return { title: "دانشگاه یافت نشد" };
-  const title = `${u.name} (${u.nameEn}) — شرایط پذیرش و شهریه`;
+  const title = `${u.name} (${u.nameEn}) — رشته‌ها، شهریه و شرایط پذیرش`;
   return {
     title,
     description: `${u.summary} اطلاعات رشته‌ها، شهریه، زبان تدریس و شرایط پذیرش ${u.name} در ${u.city}.`,
@@ -65,6 +67,9 @@ export default async function UniversityPage({ params }: Props) {
   ].filter(Boolean) as { icon: typeof MapPin; label: string; value: string }[];
 
   const path = `/universities/${u.slug}`;
+  // Every program with its price, grouped by degree: the text people search for ("شهریه دانشگاه ...").
+  const programs = (await exportUniversityPrograms(u.slug))?.programs ?? [];
+  const byDegree = PROGRAM_DEGREE_KEYS.map((d) => ({ degree: d, rows: programs.filter((p) => p.degree === d) })).filter((g) => g.rows.length > 0);
 
   return (
     <>
@@ -109,8 +114,52 @@ export default async function UniversityPage({ params }: Props) {
               </ul>
             </Reveal>
 
+            {byDegree.length > 0 && (
+              <div className="mt-12">
+                <h2 className="text-xl font-extrabold text-navy-950">لیست رشته‌ها و شهریه {u.name}</h2>
+                <p className="mt-2 text-sm leading-7 text-muted">
+                  {toFa(programs.length)} رشته در {toFa(byDegree.length)} مقطع؛ شهریه سالانه به دلار برای دانشجویان بین‌المللی.
+                </p>
+                <div className="mt-5 space-y-3">
+                  {byDegree.map((g, i) => (
+                    <details key={g.degree} open={i === 0 || g.degree === "BACHELOR"} className="card overflow-hidden">
+                      <summary className="cursor-pointer px-5 py-4 font-extrabold text-navy-950">
+                        <h3 className="inline">مقطع {PROGRAM_DEGREES[g.degree].fa}</h3>
+                        <span className="mr-2 text-xs font-bold text-muted">{toFa(g.rows.length)} رشته</span>
+                      </summary>
+                      <div className="overflow-x-auto border-t border-line">
+                        <table className="w-full min-w-[520px] text-sm">
+                          <thead className="bg-sand-100 text-right text-xs text-muted">
+                            <tr>
+                              <th scope="col" className="px-5 py-2.5 font-bold">رشته</th>
+                              <th scope="col" className="px-5 py-2.5 font-bold">زبان</th>
+                              <th scope="col" className="px-5 py-2.5 font-bold">مدت</th>
+                              <th scope="col" className="px-5 py-2.5 font-bold">شهریه سالانه</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-line">
+                            {g.rows.map((p, j) => (
+                              <tr key={j}>
+                                <td className="px-5 py-3 font-semibold text-navy-950">{p.name}</td>
+                                <td className="px-5 py-3 text-navy-800">{PROGRAM_LANGUAGES[p.language as ProgramLanguage]?.fa ?? p.language}</td>
+                                <td className="px-5 py-3 text-navy-800">{toFa(p.durationYears)} سال</td>
+                                <td className="px-5 py-3 font-bold text-navy-950">
+                                  {formatNumber(p.tuition)} دلار
+                                  {p.sample && <span className="mr-1.5 text-[10px] font-bold text-gold-600">تخمینی</span>}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <Reveal className="mt-10 rounded-2xl border border-gold-200 bg-gold-50 p-5 text-sm leading-7 text-gold-600">
-              شهریه‌ها تقریبی و مربوط به دانشجویان بین‌المللی است و ممکن است بسته به رشته، زبان تدریس و بورسیه متفاوت باشد.
+              شهریه‌ها قیمت اعلامی دانشگاه برای دانشجویان بین‌المللی است (ردیف‌های «تخمینی» قیمت رسمی منتشرشده ندارند) و ممکن است تغییر کند.
               برای استعلام دقیق و به‌روز با مشاوران پاشا آکادمی تماس بگیرید.
             </Reveal>
           </div>

@@ -28,7 +28,7 @@ export function ApplicationDetail({ app, viewer, created }: { app: ApplicationWi
     ["دانشگاه", app.university?.name],
     ["مقطع", app.degree],
     ["رشته", app.program],
-    ["سهمیه بورسیه پاشا آکادمی", app.scholarshipPercent ? `${toFa(app.scholarshipPercent)}٪` : null],
+    ["سهمیه بورسیه پاشا آکادمی", app.scholarshipPercent ? `${toFa(app.scholarshipPercent)}\u200f٪` : null],
     ["شهر خوابگاه", app.dormCity],
     ["نوع اتاق", app.roomType],
     ["تاریخ ورود", app.moveInDate],

@@ -181,6 +181,22 @@ export async function searchPrograms(f: ProgramFilters, orderBy?: Prisma.Program
   );
 }
 
+/** Bachelor-level programs of one field of study across all universities, cheapest first (for /majors/[slug]). */
+export async function majorPrograms(names: string[]) {
+  const sample = () => filterSamplePrograms({ degree: "BACHELOR" }, [{ tuition: "asc" }]).filter((p) => names.includes(p.nameEn ?? ""));
+  if (!(await hasPrograms())) return sample();
+  return safeRead(
+    () => cachedRead(["majorPrograms", names], () =>
+      db.program.findMany({
+        where: { active: true, degree: "BACHELOR", nameEn: { in: names }, university: { published: true } },
+        select: programSelect,
+        orderBy: [{ tuition: "asc" }],
+      }),
+    ),
+    sample(),
+  );
+}
+
 /** Options for the filter dropdowns (only values that actually exist). */
 export async function programFilterOptions() {
   if (!(await hasPrograms())) {
@@ -233,12 +249,12 @@ export async function scholarshipStats() {
   );
 }
 
-/** Compact rows for the client-side tuition calculator. */
-export async function calculatorPrograms() {
+/** Compact rows of one university for the client-side tuition calculator. */
+export async function calculatorPrograms(universityId: string) {
   const rows = await safeRead(
     () =>
       db.program.findMany({
-        where: { active: true, university: { published: true } },
+        where: { universityId, active: true, university: { published: true } },
         select: {
           id: true, universityId: true, name: true, nameEn: true, degree: true, language: true,
           durationYears: true, tuition: true, prepFee: true, cashTotal: true, scholarshipPrice: true, sample: true,
@@ -269,7 +285,7 @@ export async function calculatorPrograms() {
       scholarshipPrice: p.scholarshipPrice as number | null,
       sample: true,
     })),
-  ).sort((a, b) => a.name.localeCompare(b.name, "fa"));
+  ).filter((p) => p.universityId === universityId).sort((a, b) => a.name.localeCompare(b.name, "fa"));
 }
 export type CalcProgram = Awaited<ReturnType<typeof calculatorPrograms>>[number];
 

@@ -89,7 +89,7 @@ export async function POST(req: Request) {
   });
   await logEvent(app.id, `${APP_TYPES[type].label} با ${saved.length} مدرک ثبت شد`, actorLabel(user));
   if (app.scholarshipPercent) {
-    await logEvent(app.id, `از سهمیه بورسیه ${app.scholarshipPercent}٪ پاشا آکادمی استفاده شد`, actorLabel(user));
+    await logEvent(app.id, `از سهمیه بورسیه ${app.scholarshipPercent}\u200f٪ پاشا آکادمی استفاده شد`, actorLabel(user));
   }
 
   revalidatePath("/admin", "layout");

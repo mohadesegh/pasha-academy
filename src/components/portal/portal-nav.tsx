@@ -33,6 +33,8 @@ function Links({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => voi
           <li key={it.href}>
             <Link
               href={it.href}
+              // Panel pages are rendered per request; prefetching the whole page makes the click instant.
+              prefetch
               onClick={onNavigate}
               className={cn(
                 "relative flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold transition",

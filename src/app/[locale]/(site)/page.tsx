@@ -23,7 +23,7 @@ import { Reveal } from "@/components/ui/motion";
 import { JsonLd, faqLd } from "@/components/seo/json-ld";
 import { SITE } from "@/lib/constants";
 import { getDict } from "@/lib/i18n/server";
-import { calculatorPrograms, featuredUniversities, marqueeUniversities, scholarshipExample } from "@/lib/programs";
+import { featuredUniversities, marqueeUniversities, scholarshipExample } from "@/lib/programs";
 
 // Prerendered (one copy per language) and refreshed at most hourly; admin edits refresh it immediately
 // via revalidateSite(). Without a database at build time the fallback catalogue is used.
@@ -40,9 +40,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale, t } = await getDict(params);
-  const [marquee, calcPrograms, example, featured] = await Promise.all([
+  const [marquee, example, featured] = await Promise.all([
     marqueeUniversities(),
-    calculatorPrograms(),
     scholarshipExample(),
     featuredUniversities(6),
   ]);
@@ -65,7 +64,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section className="py-20">
         <div className="container-x">
           <Reveal>
-            <TuitionCalculator universities={marquee} programs={calcPrograms} />
+            <TuitionCalculator universities={marquee} />
           </Reveal>
         </div>
       </section>

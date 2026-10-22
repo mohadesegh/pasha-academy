@@ -1,5 +1,5 @@
 import { Award } from "lucide-react";
-import { cn, toFa } from "@/lib/utils";
+import { cn, FA_PERCENT, toFa } from "@/lib/utils";
 import type { Tone } from "@/lib/constants";
 
 const tones: Record<Tone, string> = {
@@ -35,7 +35,7 @@ export function ScholarshipBadge({ percent }: { percent: number }) {
   return (
     <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-l from-gold-300 to-gold-400 px-2.5 py-1 text-xs font-extrabold text-navy-950">
       <Award className="h-3.5 w-3.5" />
-      سهمیه بورسیه {toFa(percent)}٪
+      سهمیه بورسیه {toFa(percent)}{FA_PERCENT}
     </span>
   );
 }

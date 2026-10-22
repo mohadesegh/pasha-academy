@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { safeRead } from "@/lib/universities";
 import { SERVICES } from "@/data/content";
+import { MAJORS } from "@/data/majors";
 import { siteUrl } from "@/lib/utils";
 
 // Regenerated at most hourly (and immediately after admin edits).
@@ -12,6 +13,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
     { url: siteUrl("/"), lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: siteUrl("/universities"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: siteUrl("/programs"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: siteUrl("/scholarships"), lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    { url: siteUrl("/majors"), lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: siteUrl("/services"), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: siteUrl("/dormitory"), lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: siteUrl("/agents"), lastModified: now, changeFrequency: "monthly", priority: 0.6 },
@@ -32,9 +36,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     [],
   );
 
+  const majors = MAJORS.map((m) => ({
+    url: siteUrl(`/majors/${m.slug}`),
+    lastModified: now,
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+  }));
+
   return [
     ...staticPages,
     ...services,
+    ...majors,
     ...universities.map((u) => ({
       url: siteUrl(`/universities/${u.slug}`),
       lastModified: u.updatedAt,

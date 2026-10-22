@@ -27,8 +27,8 @@ const TONES = {
 
 // Posters keep fixed colours (arbitrary values) so the dark theme overrides never touch them.
 /**
- * 3D poster stage: the active card faces the viewer, its neighbours swing out almost edge-on
- * (inner edge towards the viewer) like the side walls of a corridor.
+ * 3D poster stage: the active card faces the viewer and its neighbours turn away like a ring.
+ * On desktop there is room to show them at an angle; on phones they swing out almost edge-on.
  */
 export function ShowcaseSlider() {
   const { locale, t } = useLocale();
@@ -52,15 +52,19 @@ export function ShowcaseSlider() {
     };
   }, []);
   // Neighbours tuck in just behind the active card on every screen size, so the deck reads as a turning ring.
-  const spread = Math.round(cardW * (cardW > 280 ? 0.74 : 0.6));
+  // Wider screens open the ring up: the side cards sit further out and turn less, so their faces stay readable.
+  const [spreadFactor, tilt, sideScale] = cardW >= 410 ? [0.84, 38, 0.86] : cardW > 280 ? [0.74, 62, 0.9] : [0.6, 80, 0.92];
+  const spread = Math.round(cardW * spreadFactor);
 
   const go = useCallback((delta: number) => setActive((a) => (a + delta + n) % n), [n]);
 
+  // Auto-advance. Depending on `active` restarts the countdown after every change, so a manual
+  // pick always gets its full five seconds. Only keyboard focus pauses it; hovering does not.
   useEffect(() => {
     if (paused) return;
-    const id = setInterval(() => go(1), 5000);
-    return () => clearInterval(id);
-  }, [paused, go]);
+    const id = setTimeout(() => go(1), 5000);
+    return () => clearTimeout(id);
+  }, [paused, go, active]);
 
   // Shortest signed distance on the ring, so the deck loops seamlessly.
   const offsetOf = (i: number) => {
@@ -89,9 +93,8 @@ export function ShowcaseSlider() {
   return (
     <div
       className="relative"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
+      // Mouse clicks also focus the buttons; only keyboard focus should hold the slide.
+      onFocus={(e) => e.target.matches(":focus-visible") && setPaused(true)}
       onBlur={() => setPaused(false)}
     >
       <motion.div
@@ -121,8 +124,8 @@ export function ShowcaseSlider() {
               animate={{
                 x: x * spread,
                 // Inner edge swings towards the viewer, outer edge away.
-                rotateY: x === 0 ? 0 : x > 0 ? 80 : -80,
-                scale: abs === 0 ? 1 : 0.92,
+                rotateY: x === 0 ? 0 : x > 0 ? tilt : -tilt,
+                scale: abs === 0 ? 1 : sideScale,
                 opacity: abs > 1 ? 0 : 1,
               }}
               transition={{ type: "spring", stiffness: 110, damping: 22 }}

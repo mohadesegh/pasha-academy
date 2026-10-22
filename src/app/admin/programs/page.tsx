@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { PROGRAM_DEGREES, PROGRAM_DEGREE_KEYS, PROGRAM_LANGUAGES, type ProgramDegree, type ProgramLanguage } from "@/lib/constants";
 import { formatNumber, toFa } from "@/lib/utils";
 import { DeleteSamplesButton } from "./delete-samples-button";
+import { PriceSheet } from "./price-sheet";
 
 const PAGE_SIZE = 50;
 
@@ -71,12 +72,14 @@ export default async function AdminProgramsPage({ searchParams }: Props) {
         <div className="card mb-6 flex flex-col gap-3 border-gold-300 bg-gold-50 p-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2 text-sm font-bold text-navy-900">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-gold-500" />
-            رشته‌های دارای برچسب نمونه داده آزمایشی هستند و باید با قیمت‌های واقعی جایگزین شوند.
+            قیمت رشته‌های دارای برچسب نمونه تخمینی است (دانشگاه قیمت رسمی منتشر نکرده) و باید با قیمت واقعی جایگزین شود.
             <span className="text-muted">({toFa(sampleCount)} رشته نمونه)</span>
           </p>
           <DeleteSamplesButton count={sampleCount} />
         </div>
       )}
+
+      <PriceSheet university={university || undefined} />
 
       <form method="GET" className="card mb-6 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1.5fr_1fr_auto_auto] lg:items-center">
         <input name="q" defaultValue={q} placeholder="جستجوی نام رشته…" aria-label="جستجوی نام رشته" className="input" />

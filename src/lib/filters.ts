@@ -10,7 +10,7 @@ export function buildApplicationWhere(sp: Record<string, string | undefined>): P
   const q = sp.q?.trim();
   if (q) {
     where.OR = [
-      { studentName: { contains: q } },
+      { studentName: { contains: q, mode: "insensitive" } },
       { code: { contains: q.toUpperCase() } },
       { studentEmail: { contains: q.toLowerCase() } },
       { studentPhone: { contains: q } },

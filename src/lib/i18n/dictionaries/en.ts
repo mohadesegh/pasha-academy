@@ -25,6 +25,7 @@ export const en: Dict = {
     programs: "Programs",
     universities: "Universities",
     scholarships: "Scholarships",
+    majors: "Popular majors",
     services: "Services",
     dormitory: "Dormitory",
     agents: "Partners",

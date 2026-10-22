@@ -10,7 +10,7 @@ import { PROGRAM_DEGREES, type ProgramDegree } from "@/lib/constants";
 import { fill, formatNum, formatUsd, type Locale } from "@/lib/i18n/config";
 import type { Dict } from "@/lib/i18n/dictionaries";
 import type { featuredUniversities, marqueeUniversities, scholarshipExample } from "@/lib/programs";
-import { cn } from "@/lib/utils";
+import { cn, FA_PERCENT } from "@/lib/utils";
 
 type L = { locale: Locale; t: Dict };
 type Example = NonNullable<Awaited<ReturnType<typeof scholarshipExample>>>;
@@ -26,7 +26,7 @@ const TONES: Record<string, string> = {
 };
 
 const arrowFor = (locale: Locale) => (locale === "fa" ? ArrowLeft : ArrowRight);
-const pct = (locale: Locale) => (locale === "fa" ? "٪" : "%");
+const pct = (locale: Locale) => (locale === "fa" ? FA_PERCENT : "%");
 
 /** Centered kicker + title + lead, accaco-style. */
 export function Heading({ kicker, title, lead }: { kicker: string; title: string; lead?: string }) {
@@ -81,7 +81,7 @@ export function StatsSection({ locale, t }: L) {
         <Stagger className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {t.stats.items.map((s) => (
             <StaggerItem key={s.label} className="card p-7 text-center">
-              <p className="text-4xl font-black text-navy-950 sm:text-5xl" dir="ltr">
+              <p className="text-4xl font-black text-navy-950 sm:text-5xl">
                 <Counter to={s.value} suffix={s.suffix} latin={locale === "en"} />
               </p>
               <p className="mt-3 text-sm font-bold text-muted">{s.label}</p>
@@ -134,7 +134,7 @@ export function GoldenScholarship({ locale, t, example, whatsapp }: L & { exampl
     <section className="py-20">
       <div className="container-x">
         <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-gold-100 via-sand-50 to-sand-100 p-6 ring-1 ring-gold-200/70 sm:p-12 dark:from-gold-500/10 dark:via-sand-100 dark:to-sand-50 dark:ring-gold-500/20">
-          <div className="grid items-center gap-10 lg:grid-cols-2">
+          <div className={cn("grid items-center gap-10", example && "lg:grid-cols-2")}>
             <Reveal>
               <span className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-1.5 text-xs font-black text-navy-900 ltr:tracking-widest shadow-soft">
                 <span className="h-2 w-2 rounded-full bg-gold-500" />
@@ -183,7 +183,7 @@ export function GoldenScholarship({ locale, t, example, whatsapp }: L & { exampl
                       <p className="text-xs font-bold tracking-widest text-gold-300">{t.special.advantage}</p>
                       <p className="mt-2 text-xl font-black leading-snug">{t.special.advantageText}</p>
                     </div>
-                    <p className="text-5xl font-black text-gold-300 sm:text-6xl" dir="ltr">{formatNum(locale, example.savingPercent)}{pct(locale)}</p>
+                    <p className="text-5xl font-black text-gold-300 sm:text-6xl">{formatNum(locale, example.savingPercent)}{pct(locale)}</p>
                   </div>
                   <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
                     {fill(t.special.example, { program: programName(example.program, locale), university: universityName(example.program.university, locale) })}

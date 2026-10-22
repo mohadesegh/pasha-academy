@@ -6,7 +6,7 @@ import { exportUniversityPrograms } from "@/lib/export-data";
 import { db } from "@/lib/db";
 import { safeRead } from "@/lib/universities";
 import { SEED_UNIVERSITIES } from "@/data/universities";
-import { toFa } from "@/lib/utils";
+import { FA_PERCENT, toFa } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -57,7 +57,7 @@ export default async function ExportUniversityProgramsPage({ params }: Props) {
                 <th>مدت</th>
                 <th>شهریه سالانه</th>
                 <th>کل دوره (نقدی)</th>
-                <th>بورسیه ۱۰۰٪ پاشا</th>
+                <th>بورسیه ۱۰۰{FA_PERCENT} پاشا</th>
               </tr>
             </thead>
             <tbody>

@@ -10,6 +10,7 @@ import { PROGRAM_DEGREES, PROGRAM_LANGUAGES, type ProgramDegree, type ProgramLan
 import { fill, formatNum, formatUsd } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/server";
 import { PAGE_SIZE, programFilterOptions, scholarshipStats, searchPrograms, termlyTotal, type ProgramFilters as Filters } from "@/lib/programs";
+import { FA_PERCENT } from "@/lib/utils";
 
 // Filters live in the query string, so this page renders per request — its database reads are cached (see lib/programs.ts).
 
@@ -26,6 +27,8 @@ export default async function ScholarshipsPage({ params, searchParams }: Props) 
   const filters = { ...sp, scholarship: "1" };
   const order = sp.sort === "expensive" ? [{ scholarshipPrice: "desc" as const }] : sp.sort === "name" ? [{ name: "asc" as const }] : [{ scholarshipPrice: "asc" as const }];
   const [options, stats, result] = await Promise.all([programFilterOptions(), scholarshipStats(), searchPrograms(filters, order)]);
+  // The suggestion names are fetched by the search box itself; keep them out of the page payload.
+  const { names: _names, ...filterOptions } = options;
   const first = (result.page - 1) * PAGE_SIZE;
 
   const statCards = [
@@ -50,7 +53,7 @@ export default async function ScholarshipsPage({ params, searchParams }: Props) 
       <section className="-mt-12 pb-24">
         <div className="container-x space-y-6">
           <Suspense>
-            <ProgramFilters options={options} fields={["university", "degree", "language", "sort"]} />
+            <ProgramFilters options={filterOptions} fields={["university", "degree", "language", "sort"]} />
           </Suspense>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -117,7 +120,7 @@ export default async function ScholarshipsPage({ params, searchParams }: Props) 
                           <td className="px-5 py-4 font-bold text-navy-900" dir="ltr">{p.prepFee ? `${p.durationYears}+1` : p.durationYears}</td>
                           <td className="px-5 py-4 text-base font-black text-gold-600">{formatUsd(locale, p.scholarshipPrice!)}</td>
                           <td className="px-5 py-4">
-                            <span className="rounded-full bg-turquoise-50 px-2.5 py-1 text-xs font-extrabold text-turquoise-600">{formatNum(locale, saving)}{locale === "fa" ? "٪" : "%"}</span>
+                            <span className="rounded-full bg-turquoise-50 px-2.5 py-1 text-xs font-extrabold text-turquoise-600">{formatNum(locale, saving)}{locale === "fa" ? FA_PERCENT : "%"}</span>
                           </td>
                           <td className="px-5 py-4">
                             <a

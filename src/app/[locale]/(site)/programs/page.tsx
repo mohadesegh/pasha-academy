@@ -21,6 +21,8 @@ export default async function ProgramsPage({ params, searchParams }: Props) {
   const sp = await searchParams;
   const { locale, t } = await getDict(params);
   const [options, result] = await Promise.all([programFilterOptions(), searchPrograms(sp)]);
+  // The suggestion names are fetched by the search box itself; keep them out of the page payload.
+  const { names: _names, ...filterOptions } = options;
   const hasSample = result.rows.some((r) => r.sample);
   // The PDF export takes the same filters and lists every match, not just this page.
   const exportQuery = new URLSearchParams(Object.entries(sp).filter(([k, v]) => k !== "page" && typeof v === "string" && v) as [string, string][]);
@@ -32,7 +34,7 @@ export default async function ProgramsPage({ params, searchParams }: Props) {
       <section className="-mt-12 pb-24">
         <div className="container-x space-y-6">
           <Suspense>
-            <ProgramFilters options={options} />
+            <ProgramFilters options={filterOptions} />
           </Suspense>
 
           <div className="flex flex-wrap items-center justify-between gap-3">

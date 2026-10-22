@@ -1,6 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { SEED_UNIVERSITIES } from "../src/data/universities";
+import { SEED_UNIVERSITIES, samplePrograms } from "../src/data/universities";
 import { UNIVERSITY_LOGOS } from "../src/lib/university-logos";
 
 const db = new PrismaClient();
@@ -22,6 +22,16 @@ async function bootstrap() {
       where: { slug: university.slug }, update: {},
       create: { ...university, logo: UNIVERSITY_LOGOS[university.slug] ?? null },
     });
+  }
+  // Programs are imported once per university. After that the admin panel owns them, so price
+  // edits and Excel uploads survive redeploys.
+  const universities = await db.university.findMany({
+    select: { id: true, slug: true, tuitionFrom: true, _count: { select: { offerings: true } } },
+  });
+  for (const university of universities) {
+    if (university._count.offerings > 0) continue;
+    const programs = samplePrograms(university);
+    if (programs.length) await db.program.createMany({ data: programs.map((p) => ({ ...p, universityId: university.id })) });
   }
   console.log("Production database initialized; existing data preserved.");
 }
