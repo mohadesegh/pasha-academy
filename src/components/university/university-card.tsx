@@ -47,7 +47,7 @@ export function UniversityCard({ u, href }: { u: UniversityCardData; href?: stri
   return (
     <Link
       href={href ?? `/universities/${u.slug}`}
-      className="group card relative flex h-full flex-col overflow-hidden p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift"
+      className="group card relative flex h-full flex-col overflow-hidden p-6 transition duration-300 hover:-translate-y-1 hover:border-gold-300 hover:shadow-lift"
     >
       <span
         className="absolute inset-x-0 top-0 h-1 origin-right scale-x-0 transition-transform duration-500 group-hover:scale-x-100"
@@ -69,12 +69,12 @@ export function UniversityCard({ u, href }: { u: UniversityCardData; href?: stri
         </span>
         <span className="inline-flex items-center gap-1 rounded-full bg-sand-100 px-3 py-1.5"><Languages className="h-3.5 w-3.5 text-turquoise-500" />{splitList(u.languages).join(" / ")}</span>
       </div>
-      <div className="mt-auto flex items-center justify-between border-t border-line pt-4">
+      <div className="mt-auto flex items-center justify-between rounded-xl bg-sand-50 px-4 py-3">
         <span className="inline-flex items-center gap-1.5 text-sm text-muted">
           <Wallet className="h-4 w-4 text-gold-500" />
           {u.tuitionFrom ? <>شهریه از <b className="text-navy-950">{formatNumber(u.tuitionFrom)} دلار</b></> : "شهریه: استعلام"}
         </span>
-        <ArrowLeft className="h-5 w-5 text-navy-300 transition group-hover:-translate-x-1 group-hover:text-crimson-500" />
+        <ArrowLeft className="h-5 w-5 text-navy-400 transition group-hover:-translate-x-1 group-hover:text-gold-600" />
       </div>
     </Link>
   );

@@ -56,3 +56,18 @@ export function siteUrl(path = "") {
   base = base.replace(/\/$/, "");
   return `${base}${path}`;
 }
+
+/** Public, indexable URL for a localized page. Persian keeps the established clean URLs. */
+export function localizedPath(path: string, locale: string) {
+  const normalized = path === "/" ? "" : `/${path.replace(/^\/+|\/+$/g, "")}`;
+  return locale === "en" ? `/en${normalized || ""}` : normalized || "/";
+}
+
+export function localizedAlternates(path: string, locale: string) {
+  const fa = localizedPath(path, "fa");
+  const en = localizedPath(path, "en");
+  return {
+    canonical: localizedPath(path, locale),
+    languages: { "fa-IR": fa, en, "x-default": fa },
+  };
+}

@@ -5,6 +5,7 @@ import { Logo } from "@/components/ui/logo";
 import { SITE } from "@/lib/constants";
 import { dictionaries } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
+import { localizedPath } from "@/lib/utils";
 
 export function SiteFooter({ locale }: { locale: Locale }) {
   const t = dictionaries[locale];
@@ -17,6 +18,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
     { href: "/dormitory", label: t.nav.dormitory },
   ];
   const quick = [
+    ...(locale === "fa" ? [{ href: "/guides", label: "راهنمای تحصیل در ترکیه" }] : []),
     { href: "/agents", label: t.nav.agents },
     { href: "/login?as=student", label: t.nav.studentLogin },
     { href: "/login?as=agent", label: t.nav.agentLogin },
@@ -46,7 +48,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <h2 className="mb-5 font-extrabold text-white">{t.footer.services}</h2>
           <ul className="space-y-3 text-sm">
             {explore.map((l) => (
-              <li key={l.href}><Link href={l.href} className="transition hover:text-gold-300">{l.label}</Link></li>
+              <li key={l.href}><Link href={localizedPath(l.href, locale)} className="transition hover:text-gold-300">{l.label}</Link></li>
             ))}
           </ul>
         </div>
@@ -55,7 +57,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <h2 className="mb-5 font-extrabold text-white">{t.footer.quick}</h2>
           <ul className="space-y-3 text-sm">
             {quick.map((l) => (
-              <li key={l.href}><Link href={l.href} className="transition hover:text-gold-300">{l.label}</Link></li>
+              <li key={l.href}><Link href={localizedPath(l.href, locale)} className="transition hover:text-gold-300">{l.label}</Link></li>
             ))}
           </ul>
         </div>

@@ -28,12 +28,12 @@ const TONES: Record<string, string> = {
 const arrowFor = (locale: Locale) => (locale === "fa" ? ArrowLeft : ArrowRight);
 const pct = (locale: Locale) => (locale === "fa" ? FA_PERCENT : "%");
 
-/** Centered kicker + title + lead, accaco-style. */
+/** Editorial section heading with a clear reading edge. */
 export function Heading({ kicker, title, lead }: { kicker: string; title: string; lead?: string }) {
   return (
-    <Reveal className="mx-auto mb-12 max-w-3xl text-center">
+    <Reveal className="mb-10 max-w-3xl">
       <p className="kicker">{kicker}</p>
-      <h2 className="mt-3 text-3xl font-black leading-tight text-navy-950 sm:text-5xl">{title}</h2>
+      <h2 className="mt-3 text-3xl font-black leading-tight tracking-[-.025em] text-navy-950 sm:text-5xl">{title}</h2>
       {lead && <p className="mt-5 leading-8 text-muted">{lead}</p>}
     </Reveal>
   );
@@ -208,8 +208,8 @@ export function FeaturedUniversities({ locale, t, universities }: L & { universi
         <Stagger className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {universities.map((u) => (
             <StaggerItem key={u.id}>
-              <Link href={`/universities/${u.slug}`} className="card group flex h-full flex-col p-6 transition hover:-translate-y-1 hover:shadow-lift">
-                <div className="flex items-start justify-between gap-3">
+              <Link href={`/universities/${u.slug}`} className="card group flex h-full flex-col overflow-hidden transition hover:-translate-y-1 hover:border-gold-300 hover:shadow-lift">
+                <div className="flex items-start justify-between gap-3 p-6 pb-4">
                   <div>
                     <h3 className="text-lg font-black text-navy-950">{locale === "fa" ? u.name : u.nameEn}</h3>
                     <p className="mt-1 flex items-center gap-1 text-xs font-bold text-gold-600">
@@ -219,11 +219,10 @@ export function FeaturedUniversities({ locale, t, universities }: L & { universi
                   </div>
                   <UniMonogram name={u.nameEn} color={u.color} logo={u.logo} className="h-12 w-12 text-sm" />
                 </div>
-                {locale === "fa" && <p className="mt-4 line-clamp-2 text-sm leading-7 text-muted">{u.summary}</p>}
-                <dl className="mt-5 space-y-3 text-sm">
-                  <div className="flex items-center justify-between">
+                <dl className="mx-6 space-y-3 text-sm">
+                  <div className="rounded-xl bg-sand-50 p-4">
                     <dt className="text-muted">{t.featured.tuition}</dt>
-                    <dd className="font-black text-navy-950">
+                    <dd className="mt-1 text-xl font-black text-navy-950">
                       {u.minTuition == null
                         ? "—"
                         : u.maxTuition == null || u.maxTuition === u.minTuition
@@ -231,18 +230,18 @@ export function FeaturedUniversities({ locale, t, universities }: L & { universi
                           : `${formatUsd(locale, u.minTuition)} – ${formatUsd(locale, u.maxTuition)}`}
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between px-1">
                     <dt className="text-muted">{t.featured.programs}</dt>
                     <dd className="font-bold text-navy-950">{u.programCount ? formatNum(locale, u.programCount) : "—"}</dd>
                   </div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between px-1">
                     <dt className="text-muted">{t.featured.scholarshipSeats}</dt>
                     <dd className={cn("font-bold", u.seatCount ? "text-gold-600" : "text-muted")}>{u.seatCount ? formatNum(locale, u.seatCount) : "—"}</dd>
                   </div>
                 </dl>
-                <div className="mt-auto flex items-center justify-between border-t border-line pt-4 text-sm font-extrabold text-gold-600">
-                  <span className="mt-4">{t.featured.profile}</span>
-                  <span className="mt-4 grid h-8 w-8 place-items-center rounded-full bg-gold-100 transition group-hover:bg-gold-400 group-hover:text-navy-950"><Arrow className="h-4 w-4" /></span>
+                <div className="mt-5 flex items-center justify-between border-t border-line bg-sand-50/60 px-6 py-4 text-sm font-extrabold text-navy-900">
+                  <span>{t.featured.profile}</span>
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-navy-950 text-white transition group-hover:bg-gold-400 group-hover:text-navy-950"><Arrow className="h-4 w-4" /></span>
                 </div>
               </Link>
             </StaggerItem>

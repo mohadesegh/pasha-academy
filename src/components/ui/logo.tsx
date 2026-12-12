@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale } from "@/components/i18n/locale-provider";
-import { cn } from "@/lib/utils";
+import { cn, localizedPath } from "@/lib/utils";
 
 /** Golden winged-lion emblem (transparent PNG, reads on both light and navy backgrounds). */
 export function LogoMark({ className }: { className?: string }) {
@@ -24,7 +24,7 @@ export function LogoMark({ className }: { className?: string }) {
 export function Logo({ light = false, className, markClassName }: { light?: boolean; className?: string; markClassName?: string }) {
   const { locale } = useLocale();
   return (
-    <Link href="/" className={cn("group flex items-center gap-3", className)} aria-label={locale === "fa" ? "پاشا آکادمی — صفحه اصلی" : "Pasha Academy — home"}>
+    <Link href={localizedPath("/", locale)} className={cn("group flex items-center gap-3", className)} aria-label={locale === "fa" ? "پاشا آکادمی — صفحه اصلی" : "Pasha Academy — home"}>
       <LogoMark className={cn("transition-transform duration-500 group-hover:scale-110", markClassName ?? "h-11 w-11")} />
       <span className="flex flex-col whitespace-nowrap leading-none">
         <span className={cn("text-lg font-black", light ? "text-white" : "text-navy-950")}>{locale === "fa" ? "پاشا آکادمی" : "Pasha Academy"}</span>

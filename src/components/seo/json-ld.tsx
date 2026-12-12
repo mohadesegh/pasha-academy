@@ -19,7 +19,13 @@ export function organizationLd() {
     name: SITE.name,
     alternateName: SITE.nameEn,
     url: siteUrl("/"),
-    logo: siteUrl("/icon.svg"),
+    logo: {
+      "@type": "ImageObject",
+      url: siteUrl("/icon-512.png"),
+      contentUrl: siteUrl("/icon-512.png"),
+      width: 512,
+      height: 512,
+    },
     description: SITE.description,
     email: SITE.email,
     telephone: SITE.phone,
@@ -27,6 +33,13 @@ export function organizationLd() {
     sameAs: [`https://instagram.com/${SITE.instagram}`],
     areaServed: ["IR", "TR"],
     knowsLanguage: ["fa", "tr", "en"],
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "student admissions",
+      telephone: SITE.whatsappDisplay,
+      email: SITE.email,
+      availableLanguage: ["Persian", "English", "Turkish"],
+    },
   };
 }
 

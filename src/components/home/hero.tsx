@@ -1,144 +1,90 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Award, BadgeCheck, BedDouble, Check, GraduationCap } from "lucide-react";
-import { LogoMark } from "@/components/ui/logo";
+import { ArrowLeft, ArrowRight, BadgeCheck, ChevronDown, GraduationCap, Search, ShieldCheck, Sparkles } from "lucide-react";
 import { useLocale } from "@/components/i18n/locale-provider";
-import { SITE } from "@/lib/constants";
+import { PROGRAM_DEGREES, PROGRAM_DEGREE_KEYS, PROGRAM_LANGUAGES, PROGRAM_LANGUAGE_KEYS } from "@/lib/constants";
+import { localizedPath } from "@/lib/utils";
 
-const ease = [0.22, 1, 0.36, 1] as const;
+type University = { id: string; name: string; nameEn: string };
 
-/** Light, accaco-style hero: headline + CTAs on one side, the golden emblem in orbit on the other. */
-export function Hero() {
-  const { locale, t } = useLocale();
+export function Hero({ universities }: { universities: University[] }) {
+  const { locale } = useLocale();
   const Arrow = locale === "fa" ? ArrowLeft : ArrowRight;
-  const wa = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(t.common.whatsappGeneral)}`;
-  const chips = [
-    { icon: GraduationCap, text: t.hero.orbit[0], pos: "top-[12%] ltr:left-[4%] rtl:right-[4%]", delay: 0.6 },
-    { icon: Award, text: t.hero.orbit[1], pos: "top-[48%] ltr:right-0 rtl:left-0", delay: 0.8 },
-    { icon: BedDouble, text: t.hero.orbit[2], pos: "bottom-[8%] ltr:left-[12%] rtl:right-[12%]", delay: 1 },
-  ];
+  const copy = locale === "fa" ? {
+    eyebrow: "پلتفرم انتخاب دانشگاه در ترکیه",
+    titleA: "دانشگاه مناسب تو،",
+    titleB: "با شهریه‌ای که می‌توانی بپردازی",
+    lead: "رشته، دانشگاه و بورسیه‌ها را با اطلاعات واقعی مقایسه کن؛ سپس پرونده پذیرشت را با همراهی پاشا آکادمی جلو ببر.",
+    searchTitle: "از همین‌جا دانشگاهت را پیدا کن",
+    searchLead: "چهار انتخاب کوتاه، برای رسیدن به گزینه‌های مناسب‌تر",
+    university: "دانشگاه", allUniversities: "همه دانشگاه‌ها",
+    degree: "مقطع تحصیلی", allDegrees: "همه مقاطع",
+    language: "زبان تحصیل", allLanguages: "همه زبان‌ها",
+    budget: "حداکثر شهریه سالانه", budgetPlaceholder: "مثلاً 8000 دلار",
+    submit: "نمایش رشته‌های مناسب", browse: "مشاهده همه دانشگاه‌ها",
+    proof: ["مقایسه شهریه و بورسیه", "پذیرش بدون آزمون دانشگاه‌های خصوصی", "پیگیری آنلاین پرونده"],
+    resultLabel: "نتیجه انتخاب هوشمند", result: "۳ دانشگاه مناسب پیدا شد",
+  } : {
+    eyebrow: "University matching platform in Türkiye",
+    titleA: "The right university,", titleB: "within a budget that works",
+    lead: "Compare real programs, tuition and scholarships, then manage your admission journey with Pasha Academy.",
+    searchTitle: "Find your university here", searchLead: "Four quick choices to narrow down the right programs",
+    university: "University", allUniversities: "All universities",
+    degree: "Degree", allDegrees: "All degrees",
+    language: "Study language", allLanguages: "All languages",
+    budget: "Maximum yearly tuition", budgetPlaceholder: "e.g. 8000 USD",
+    submit: "Show matching programs", browse: "Browse all universities",
+    proof: ["Compare tuition & scholarships", "No-exam private admission", "Track your application online"],
+    resultLabel: "Smart match result", result: "3 universities matched",
+  };
+  const selectClass = "h-14 w-full appearance-none bg-transparent px-4 pe-10 text-sm font-extrabold text-navy-950 outline-none";
 
   return (
-    <section className="relative isolate overflow-hidden pb-20 pt-32 lg:pb-28 lg:pt-40">
-      <div className="absolute -top-40 left-1/2 -z-10 h-[620px] w-[620px] -translate-x-1/2 rounded-full bg-gold-200/40 blur-3xl dark:bg-gold-500/10" aria-hidden />
-      <div className="bg-pattern-dark absolute inset-0 -z-10 opacity-60 dark:opacity-0" aria-hidden />
+    <section className="relative overflow-hidden border-b border-line bg-white pb-12 pt-28 sm:pt-32 lg:pb-16 lg:pt-36">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[430px] bg-[radial-gradient(circle_at_70%_10%,rgba(222,175,82,.18),transparent_42%),radial-gradient(circle_at_15%_35%,rgba(18,159,152,.09),transparent_35%)]" aria-hidden />
+      <div className="container-x relative">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_.85fr] lg:gap-16">
+          <div className="max-w-3xl">
+            <p className="inline-flex items-center gap-2 text-sm font-extrabold text-gold-600"><Sparkles className="h-4 w-4" />{copy.eyebrow}</p>
+            <h1 className="mt-5 text-[2.65rem] font-black leading-[1.22] tracking-[-.035em] text-navy-950 sm:text-6xl lg:text-[4.4rem]">
+              <span className="block">{copy.titleA}</span><span className="block text-gold-600">{copy.titleB}</span>
+            </h1>
+            <p className="mt-6 max-w-2xl text-base leading-8 text-muted sm:text-lg sm:leading-9">{copy.lead}</p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              {copy.proof.map((item, index) => <span key={item} className="inline-flex items-center gap-2 text-sm font-bold text-navy-800">
+                {index === 2 ? <ShieldCheck className="h-4 w-4 text-turquoise-500" /> : <BadgeCheck className="h-4 w-4 text-gold-500" />}{item}
+              </span>)}
+            </div>
+          </div>
 
-      <div className="container-x grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]">
-        <div>
-          <motion.span
-            className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-surface px-4 py-1.5 text-xs font-bold text-navy-900 shadow-soft dark:border-white/10"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease }}
-          >
-            <span className="h-2 w-2 animate-pulse rounded-full bg-gold-500" />
-            {t.hero.eyebrow}
-          </motion.span>
-
-          <h1 className="mt-6 text-4xl font-black leading-[1.3] text-navy-950 sm:text-6xl lg:text-[4.2rem]">
-            {t.hero.title.map((line, i) => (
-              <motion.span
-                key={line}
-                className={`block ${i === t.hero.title.length - 1 ? "text-gradient" : ""}`}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.1 + i * 0.1, ease }}
-              >
-                {line}
-              </motion.span>
-            ))}
-          </h1>
-
-          <motion.p
-            className="mt-6 max-w-xl text-lg leading-9 text-muted"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.45, ease }}
-          >
-            {t.hero.lead}
-          </motion.p>
-
-          <motion.div
-            className="mt-8 grid gap-3 sm:mt-9 sm:flex sm:flex-wrap"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.6, ease }}
-          >
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-primary justify-center py-3.5 text-[15px] sm:px-7 sm:py-4 sm:text-base">
-              {t.hero.ctaPrimary}
-              <Arrow className="h-5 w-5" />
-            </a>
-            <Link href="/programs" className="btn-navy justify-center py-3.5 text-[15px] sm:px-7 sm:py-4 sm:text-base">
-              {t.hero.ctaSecondary}
-            </Link>
-          </motion.div>
-
-          <motion.ul
-            className="mt-7 grid max-w-xl grid-cols-2 gap-x-4 gap-y-2.5 text-[13px] font-semibold text-navy-800 sm:mt-8 sm:flex sm:flex-wrap sm:gap-x-5 sm:gap-y-2 sm:text-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.85 }}
-          >
-            {t.hero.checklist.map((c) => (
-              <li key={c} className="flex items-center gap-1.5">
-                <Check className="h-4 w-4 text-gold-500" strokeWidth={3} />
-                {c}
-              </li>
-            ))}
-          </motion.ul>
+          <div className="relative hidden min-h-[310px] lg:block" aria-hidden>
+            <div className="absolute inset-x-8 top-3 rotate-3 rounded-[2rem] border border-gold-200 bg-gold-50 p-7 shadow-soft">
+              <div className="flex items-center justify-between border-b border-gold-200 pb-5">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-navy-950 text-gold-300"><GraduationCap className="h-6 w-6" /></span>
+                <span className="rounded-full bg-white px-3 py-1 text-xs font-black text-gold-600">PASHA MATCH</span>
+              </div>
+              <div className="mt-6 space-y-4">{[68, 88, 54].map((width, index) => <div key={width} className="rounded-2xl bg-white p-4 shadow-soft"><div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-navy-50 text-xs font-black text-navy-900">{index + 1}</span><span className="h-2.5 rounded-full bg-navy-100" style={{ width: `${width}%` }} /></div></div>)}</div>
+            </div>
+            <div className="absolute bottom-0 left-0 rounded-2xl border border-white bg-navy-950 px-5 py-4 text-white shadow-lift">
+              <p className="text-xs text-white/60">{copy.resultLabel}</p><p className="mt-1 font-black text-gold-300">{copy.result}</p>
+            </div>
+          </div>
         </div>
 
-        {/* Emblem in orbit */}
-        <div className="relative mx-auto aspect-square w-full max-w-[480px]" aria-hidden>
-          {[100, 78, 56].map((size, i) => (
-            <motion.div
-              key={size}
-              className="absolute inset-0 m-auto"
-              style={{ width: `${size}%`, height: `${size}%` }}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.2 + i * 0.1 }}
-            >
-              {/* The endless spin runs as a CSS animation (compositor thread), not a per-frame JS tween. */}
-              <div
-                className="orbit-spin h-full w-full rounded-full border border-gold-400/30 dark:border-gold-400/20"
-                style={{ animationDuration: `${50 + i * 15}s`, animationDirection: i % 2 ? "reverse" : "normal" }}
-              >
-                <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-gold-400 shadow-[0_0_16px_rgba(222,175,82,0.9)]" />
-              </div>
-            </motion.div>
-          ))}
-          <motion.div
-            className="absolute inset-0 m-auto grid h-[42%] w-[42%] place-items-center rounded-full bg-surface shadow-lift ring-1 ring-gold-300/50"
-            initial={{ scale: 0.6, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 1, delay: 0.3, ease }}
-          >
-            <LogoMark className="h-[78%] w-[78%] drop-shadow-[0_10px_24px_rgba(201,149,58,0.45)]" />
-          </motion.div>
-
-          {chips.map((c) => (
-            <motion.div
-              key={c.text}
-              className={`absolute ${c.pos}`}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: c.delay, ease }}
-            >
-              <div className="animate-float flex items-center gap-2.5 rounded-2xl border border-white/70 bg-surface px-4 py-3 shadow-lift dark:border-white/10" style={{ animationDelay: `${c.delay}s` }}>
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-navy-950 text-gold-300">
-                  <c.icon className="h-4 w-4" />
-                </span>
-                <span className="flex items-center gap-1 text-sm font-extrabold text-navy-950">
-                  {c.text}
-                  <BadgeCheck className="h-4 w-4 text-gold-500" />
-                </span>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+        <form action={localizedPath("/programs", locale)} method="get" className="relative mt-10 rounded-[1.75rem] border border-navy-100 bg-white p-3 shadow-[0_24px_70px_-32px_rgba(6,20,42,.35)] sm:p-5 lg:mt-14">
+          <div className="mb-4 flex flex-col justify-between gap-2 px-2 sm:flex-row sm:items-end">
+            <div><h2 className="text-xl font-black text-navy-950 sm:text-2xl">{copy.searchTitle}</h2><p className="mt-1 text-sm text-muted">{copy.searchLead}</p></div>
+            <Link href={localizedPath("/universities", locale)} className="inline-flex items-center gap-2 text-sm font-extrabold text-gold-600">{copy.browse}<Arrow className="h-4 w-4" /></Link>
+          </div>
+          <div className="grid overflow-hidden rounded-2xl border border-line bg-sand-50 lg:grid-cols-[1.15fr_1fr_.9fr_1fr_auto] lg:divide-x lg:divide-x-reverse lg:divide-line">
+            <label className="border-b border-line lg:border-b-0"><span className="block px-4 pt-3 text-[11px] font-bold text-muted">{copy.university}</span><span className="relative block"><select name="university" className={selectClass} defaultValue=""><option value="">{copy.allUniversities}</option>{universities.map((u) => <option key={u.id} value={u.id}>{locale === "fa" ? u.name : u.nameEn}</option>)}</select><ChevronDown className="pointer-events-none absolute end-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" /></span></label>
+            <label className="border-b border-line lg:border-b-0"><span className="block px-4 pt-3 text-[11px] font-bold text-muted">{copy.degree}</span><span className="relative block"><select name="degree" className={selectClass} defaultValue=""><option value="">{copy.allDegrees}</option>{PROGRAM_DEGREE_KEYS.map((d) => <option key={d} value={d}>{PROGRAM_DEGREES[d][locale]}</option>)}</select><ChevronDown className="pointer-events-none absolute end-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" /></span></label>
+            <label className="border-b border-line lg:border-b-0"><span className="block px-4 pt-3 text-[11px] font-bold text-muted">{copy.language}</span><span className="relative block"><select name="language" className={selectClass} defaultValue=""><option value="">{copy.allLanguages}</option>{PROGRAM_LANGUAGE_KEYS.map((l) => <option key={l} value={l}>{PROGRAM_LANGUAGES[l][locale]}</option>)}</select><ChevronDown className="pointer-events-none absolute end-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" /></span></label>
+            <label className="border-b border-line lg:border-b-0"><span className="block px-4 pt-3 text-[11px] font-bold text-muted">{copy.budget}</span><input name="max" inputMode="numeric" pattern="[0-9]*" placeholder={copy.budgetPlaceholder} className="h-14 w-full bg-transparent px-4 text-sm font-extrabold text-navy-950 outline-none placeholder:font-medium placeholder:text-muted/60" /></label>
+            <button type="submit" className="m-2 inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-gold-400 px-6 text-sm font-black text-navy-950 transition hover:bg-gold-300"><Search className="h-5 w-5" />{copy.submit}</button>
+          </div>
+        </form>
       </div>
     </section>
   );

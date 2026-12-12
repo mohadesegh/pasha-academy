@@ -2,15 +2,11 @@ import type { Metadata } from "next";
 import { Clock, PhoneCall, ShieldCheck } from "lucide-react";
 import { Hero } from "@/components/home/hero";
 import { TuitionCalculator } from "@/components/home/tuition-calculator";
-import { ShowcaseSlider } from "@/components/home/showcase-slider";
-import { AnnouncementsSlider } from "@/components/home/announcements";
 import {
   FeaturedUniversities,
   FinalCta,
   GoldenScholarship,
   Heading,
-  PartnerNetwork,
-  PaymentPlans,
   PopularMajors,
   RoadmapSection,
   StatsSection,
@@ -24,6 +20,7 @@ import { JsonLd, faqLd } from "@/components/seo/json-ld";
 import { SITE } from "@/lib/constants";
 import { getDict } from "@/lib/i18n/server";
 import { featuredUniversities, marqueeUniversities, scholarshipExample } from "@/lib/programs";
+import { localizedAlternates } from "@/lib/utils";
 
 // Prerendered (one copy per language) and refreshed at most hourly; admin edits refresh it immediately
 // via revalidateSite(). Without a database at build time the fallback catalogue is used.
@@ -34,7 +31,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: { absolute: locale === "fa" ? `${SITE.name} | تحصیل در ترکیه، بورسیه و پذیرش دانشگاه` : `${t.common.brand} | Study in Türkiye` },
     description: t.hero.lead,
-    alternates: { canonical: "/" },
+    alternates: localizedAlternates("/", locale),
+    openGraph: { url: localizedAlternates("/", locale).canonical },
   };
 }
 
@@ -50,32 +48,18 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      <Hero />
+      <Hero universities={marquee} />
       <UniversityMarquee universities={marquee} {...l} />
-      <AnnouncementsSlider />
-
-      <section className="overflow-hidden py-20">
-        <div className="container-x">
-          <Heading kicker={t.showcase.eyebrow} title={t.showcase.title} />
-          <ShowcaseSlider />
-        </div>
-      </section>
-
-      <section className="py-20">
-        <div className="container-x">
-          <Reveal>
-            <TuitionCalculator universities={marquee} />
-          </Reveal>
-        </div>
-      </section>
-
-      <StatsSection {...l} />
-      <RoadmapSection {...l} whatsapp={wa} />
-      <GoldenScholarship {...l} example={example} whatsapp={wa} />
       <FeaturedUniversities {...l} universities={featured} />
       <PopularMajors {...l} />
-      <PartnerNetwork {...l} />
-      <PaymentPlans {...l} example={example} />
+
+      <section className="border-y border-line bg-white py-20" aria-label={t.calc.title}>
+        <div className="container-x"><Reveal><TuitionCalculator universities={marquee} /></Reveal></div>
+      </section>
+
+      <GoldenScholarship {...l} example={example} whatsapp={wa} />
+      <RoadmapSection {...l} whatsapp={wa} />
+      <StatsSection {...l} />
 
       <section className="py-20" aria-labelledby="faq-title">
         <div className="container-x max-w-4xl">

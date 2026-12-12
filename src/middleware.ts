@@ -1,12 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession, homeForRole, type Role } from "@/lib/session";
-import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale } from "@/lib/i18n/config";
+import { DEFAULT_LOCALE, LOCALE_COOKIE } from "@/lib/i18n/config";
 
 const PROTECTED: { prefix: string; roles: Role[] }[] = [
   { prefix: "/admin", roles: ["ADMIN"] },
   { prefix: "/agent", roles: ["AGENT"] },
   { prefix: "/dashboard", roles: ["STUDENT"] },
 ];
+
+// Only expose English URLs whose page content is fully translated.
+const ENGLISH_PATHS = ["/en", "/en/programs", "/en/scholarships"];
 
 const under = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
 
@@ -28,11 +31,20 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // Someone opened the internal /fa/... or /en/... address: remember the language and show the clean URL.
+  // Persian keeps the established clean URL; English has a stable, crawlable /en URL.
   const [, first, ...rest] = pathname.split("/");
-  if (isLocale(first)) {
+  if (first === "fa") {
     const res = NextResponse.redirect(new URL(`/${rest.join("/")}${search}`, req.url));
-    res.cookies.set(LOCALE_COOKIE, first, { path: "/", maxAge: 31536000, sameSite: "lax" });
+    res.cookies.set(LOCALE_COOKIE, "fa", { path: "/", maxAge: 31536000, sameSite: "lax" });
+    return res;
+  }
+  if (first === "en") {
+    const englishPath = pathname.replace(/\/$/, "") || "/en";
+    if (!ENGLISH_PATHS.includes(englishPath)) {
+      return NextResponse.redirect(new URL(`/${rest.join("/")}${search}`, req.url));
+    }
+    const res = NextResponse.next();
+    res.cookies.set(LOCALE_COOKIE, "en", { path: "/", maxAge: 31536000, sameSite: "lax" });
     return res;
   }
 
@@ -45,7 +57,11 @@ export async function middleware(req: NextRequest) {
   // Public site: serve the prerendered copy for the visitor's language. The URL in the address bar
   // stays the same; only the internal route changes (app/[locale]/...).
   const cookie = req.cookies.get(LOCALE_COOKIE)?.value;
-  const locale = isLocale(cookie) ? cookie : DEFAULT_LOCALE;
+  // Keep English navigation on its canonical URL even when older links omit the locale.
+  if (cookie === "en" && ["/programs", "/scholarships"].includes(pathname)) {
+    return NextResponse.redirect(new URL(`/en${pathname}${search}`, req.url));
+  }
+  const locale = DEFAULT_LOCALE;
   const url = req.nextUrl.clone();
   url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
   return NextResponse.rewrite(url);

@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "ثبت‌نام دانشجو",
   description: "با ساخت حساب کاربری در پاشا آکادمی، درخواست پذیرش، اقامت یا خوابگاه ثبت کنید و مدارک خود را آپلود کنید.",
   alternates: { canonical: "/register" },
+  robots: { index: false, follow: true },
 };
 
 export default function RegisterPage() {

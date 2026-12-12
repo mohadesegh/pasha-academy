@@ -7,12 +7,13 @@ import { Pager, ProgramList } from "@/components/programs/program-list";
 import { fill, formatNum } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/server";
 import { programFilterOptions, searchPrograms, type ProgramFilters as Filters } from "@/lib/programs";
+import { localizedAlternates } from "@/lib/utils";
 
 // Filters live in the query string, so this page renders per request — its database reads are cached (see lib/programs.ts).
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { t } = await getDict(params);
-  return { title: t.programs.title, description: t.programs.lead, alternates: { canonical: "/programs" } };
+  const { locale, t } = await getDict(params);
+  return { title: t.programs.title, description: t.programs.lead, alternates: localizedAlternates("/programs", locale), openGraph: { url: localizedAlternates("/programs", locale).canonical } };
 }
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Filters> };

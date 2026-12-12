@@ -51,16 +51,15 @@
   --color-turquoise-500: #129f98;
   --color-turquoise-600: #0c7f7b;
 
-  --color-sand-50: #f6efe3;
-  --color-sand-100: #efe6d6;
-  --color-sand-200: #e6dac5;
-  --color-sand-300: #d9c9ad;
-  /* Card surface: a warm off-white that sits softly on the cream page */
-  --color-surface: #fbf8f2;
+  --color-sand-50: #f6f8fb;
+  --color-sand-100: #edf1f6;
+  --color-sand-200: #e1e7ef;
+  --color-sand-300: #cfd8e5;
+  --color-surface: #ffffff;
 
   --color-ink: #0b1b30;
   --color-muted: #5a6a80;
-  --color-line: #e7dccb;
+  --color-line: #e2e8f0;
 
   --radius-xl: 1rem;
   --radius-2xl: 1.25rem;
@@ -165,7 +164,7 @@
   }
 
   .card {
-    @apply rounded-3xl border border-white/70 bg-surface shadow-soft;
+    @apply rounded-2xl border border-line bg-surface shadow-soft;
   }
 
   .label {

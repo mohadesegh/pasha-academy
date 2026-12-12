@@ -10,13 +10,13 @@ import { PROGRAM_DEGREES, PROGRAM_LANGUAGES, type ProgramDegree, type ProgramLan
 import { fill, formatNum, formatUsd } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/server";
 import { PAGE_SIZE, programFilterOptions, scholarshipStats, searchPrograms, termlyTotal, type ProgramFilters as Filters } from "@/lib/programs";
-import { FA_PERCENT } from "@/lib/utils";
+import { FA_PERCENT, localizedAlternates } from "@/lib/utils";
 
 // Filters live in the query string, so this page renders per request — its database reads are cached (see lib/programs.ts).
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { t } = await getDict(params);
-  return { title: t.scholarships.title, description: t.scholarships.lead, alternates: { canonical: "/scholarships" } };
+  const { locale, t } = await getDict(params);
+  return { title: t.scholarships.title, description: t.scholarships.lead, alternates: localizedAlternates("/scholarships", locale), openGraph: { url: localizedAlternates("/scholarships", locale).canonical } };
 }
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<Filters> };
